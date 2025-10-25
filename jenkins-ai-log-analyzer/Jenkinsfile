@@ -1,0 +1,21 @@
+pipeline {
+  agent any
+
+  stages {
+    stage('Build') {
+      steps {
+        sh 'mkdir -p logs'
+        sh './src/fail_test.sh 2>&1 | tee logs/build_log.txt'
+      }
+    }
+  }
+
+  post {
+    failure {
+      echo 'Build failed. Running AI log analyzer...'
+      sh 'python3 scripts/analyze_log.py logs/build_log.txt logs/analysis.txt || true'
+      echo 'AI Analysis Result:'
+      sh 'cat logs/analysis.txt || true'
+    }
+  }
+}
